@@ -1,0 +1,49 @@
+#:schema https://www.schemastore.org/prek.json
+# Git hooks, run by prek (https://prek.j178.dev) in two tiers:
+#   pre-commit -> fast checks on the staged files only
+#   pre-push   -> the full `make check` gate
+minimum_prek_version = "0.6.0"
+default_install_hook_types = ["pre-commit", "pre-push"]
+default_stages = ["pre-commit"]
+
+# Lower priorities run first; hooks sharing one run in parallel. Read-only checks all run
+# at once, while hooks that rewrite files each get their own slot, so they never edit the
+# same file concurrently.
+[priorities]
+check = 0
+bom = 10
+eol = 11
+newline = 12
+whitespace = 13
+lint = 20
+format = 30
+gate = 40
+
+# Built into prek: no repository to clone, no rev to bump, works offline.
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files", priority = "check" },
+  { id = "check-case-conflict", priority = "check" },
+  { id = "check-illegal-windows-names", priority = "check" },
+  { id = "check-merge-conflict", priority = "check" },
+  { id = "check-executables-have-shebangs", priority = "check" },
+  { id = "check-shebang-scripts-are-executable", priority = "check" },
+  { id = "check-symlinks", priority = "check" },
+  { id = "check-toml", priority = "check" },
+  { id = "check-yaml", priority = "check" },
+  { id = "detect-private-key", priority = "check" },
+  { id = "fix-byte-order-marker", priority = "bom" },
+  { id = "mixed-line-ending", args = ["--fix=lf"], priority = "eol" },
+  { id = "end-of-file-fixer", priority = "newline" },
+  { id = "trailing-whitespace", priority = "whitespace" },
+]
+
+# Ruff runs through uv, so the version locked in uv.lock is the only one in play.
+[[repos]]
+repo = "local"
+hooks = [
+  { id = "ruff-check", name = "ruff check", entry = "uv run --locked ruff check --fix --force-exclude", language = "system", types_or = ["python", "pyi"], require_serial = true, priority = "lint" },
+  { id = "ruff-format", name = "ruff format", entry = "uv run --locked ruff format --force-exclude", language = "system", types_or = ["python", "pyi"], require_serial = true, priority = "format" },
+  { id = "make-check", name = "quality gate (make check)", entry = "make check", language = "system", pass_filenames = false, always_run = true, stages = ["pre-push"], priority = "gate" },
+]

@@ -1,0 +1,59 @@
+{
+    "version": "0.2.0",
+    // Set breakpoints, select a configuration in Run and Debug, then press F5.
+    // Ctrl+F5 runs without debugging. `python` pins the debugger to .venv.
+    "configurations": [
+        {
+            "name": "Python: current file",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+            },
+            "program": "${file}",
+            // For a fixed script, replace `program` with its workspace-relative path.
+            // For `python -m your_package`, replace `program` with:
+            // "module": "your_package",
+            "args": [],
+            // Example arguments: ["--option", "value"].
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            // Set false to step into dependencies as well as project code.
+            "justMyCode": true
+            // Optional: "stopOnEntry": true to pause before the first statement.
+            // Optional: "envFile": "${workspaceFolder}/.env" for local variables.
+        },
+        {
+            "name": "pytest: all tests",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+            },
+            "module": "pytest",
+            // Disable coverage while debugging so breakpoints work reliably.
+            "args": ["tests", "-v", "--no-cov"],
+            // Narrow to a file/test node or append ["-k", "test_name"].
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "pytest: debug from Testing panel",
+            "type": "debugpy",
+            "request": "launch",
+            // Used by Debug Test in the Testing panel, rather than by F5.
+            "purpose": ["debug-test"],
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+            },
+            "args": ["--no-cov"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

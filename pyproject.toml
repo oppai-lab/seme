@@ -1,0 +1,44 @@
+# Development environment of the SEME template itself. The project that SEME generates
+# is described by template/pyproject.toml.jinja, not by this file.
+[project]
+name = "seme"
+version = "2.0.0"
+description = "A small, opinionated Copier template for modern Python projects."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "copier>=9.19",
+    "pytest>=9.2",
+    "ruff>=0.17",
+    "ty>=1.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+# The generated project's sources are Jinja templates, checked after rendering by the tests.
+extend-exclude = ["template"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "FURB", "I", "PL", "PT", "PTH", "RUF", "S", "SIM", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["PLR2004", "S101", "S603", "S607"]
+
+[tool.pytest]
+addopts = ["--import-mode=importlib"]
+testpaths = ["tests"]
+strict = true
+filterwarnings = ["error"]
+markers = [
+    "slow: generates a project and runs its full quality gate",
+]
+
+[tool.ty.rules]
+all = "error"

@@ -1,0 +1,133 @@
+{%- macro toml(value) -%}
+"{{ value | replace('\\', '\\\\') | replace('"', '\\"') }}"
+{%- endmacro -%}
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "{{ package_name }}"
+version = "0.1.0"
+description = {{ toml(description) }}
+readme = "README.md"
+requires-python = ">={{ python_version }}"
+{%- if license == "proprietary" %}
+# LicenseRef- is the SPDX form for a license with no public identifier; the Private
+# classifier makes an accidental PyPI upload fail server-side.
+license = "LicenseRef-Proprietary"
+classifiers = ["Private :: Do Not Upload"]
+{%- else %}
+license = "{{ license }}"
+license-files = ["LICENSE"]
+{%- endif %}
+{%- if author_email %}
+authors = [{ name = {{ toml(author_name) }}, email = {{ toml(author_email) }} }]
+{%- else %}
+authors = [{ name = {{ toml(author_name) }} }]
+{%- endif %}
+dependencies = []
+{%- if project_type == "application" %}
+
+[project.scripts]
+{{ package_name }} = "{{ package_name }}.__main__:main"
+{%- endif %}
+
+[dependency-groups]
+# Lower bounds only: uv.lock is what makes installs reproducible, and upper caps on
+# dev tools only keep them from moving forward. `make upgrade` or Dependabot bumps them.
+dev = [
+    "prek>=0.6",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "ruff>=0.17",
+    "ty>=1.0",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+# The target version is inferred from requires-python: do not pin it here.
+line-length = 100
+extend-exclude = [".direnv"]
+
+[tool.ruff.lint]
+select = [
+    "A",     # flake8-builtins
+    "ARG",   # flake8-unused-arguments
+    "ASYNC", # flake8-async
+    "B",     # flake8-bugbear
+    "BLE",   # flake8-blind-except
+    "C4",    # flake8-comprehensions
+    "DTZ",   # flake8-datetimez
+    "E",     # pycodestyle errors
+    "ERA",   # eradicate (commented-out code)
+    "F",     # Pyflakes
+    "FBT",   # flake8-boolean-trap
+    "FURB",  # refurb (modern idioms)
+    "I",     # isort
+    "ISC",   # flake8-implicit-str-concat
+    "LOG",   # flake8-logging
+    "N",     # pep8-naming
+    "PERF",  # Perflint
+    "PGH",   # pygrep-hooks (blanket noqa / type: ignore)
+    "PIE",   # flake8-pie
+    "PL",    # Pylint
+    "PT",    # flake8-pytest-style
+    "PTH",   # flake8-use-pathlib
+    "RET",   # flake8-return
+    "RSE",   # flake8-raise
+    "RUF",   # Ruff-specific rules
+    "S",     # flake8-bandit
+    "SIM",   # flake8-simplify
+    "T10",   # flake8-debugger
+    "T20",   # flake8-print
+    "TC",    # flake8-type-checking
+    "TID",   # flake8-tidy-imports
+    "TRY",   # tryceratops
+    "UP",    # pyupgrade
+    "W",     # pycodestyle warnings
+]
+ignore = [
+    "ISC001", # Conflicts with the formatter.
+    "TRY003", # Inline exception messages are clearer for simple validation errors.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "ARG",
+    "PLR2004",
+    "S101",
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.format]
+docstring-code-format = true
+line-ending = "lf"
+
+[tool.pytest]
+addopts = ["--import-mode=importlib"]
+testpaths = ["tests"]
+# Unknown markers and config keys, non-strict xfails and duplicate parametrize ids fail.
+strict = true
+# Deprecations fail the suite today instead of breaking production tomorrow.
+filterwarnings = ["error"]
+markers = [
+    "slow: takes long enough that it should be skippable with -m 'not slow'",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["{{ package_name }}"]
+
+[tool.coverage.report]
+# Enforced whenever coverage is collected (`make test-cov`), never on a plain `pytest`.
+fail_under = 100
+show_missing = true
+skip_covered = true
+
+[tool.ty.rules]
+# ty reads the target Python version from requires-python: do not pin it here.
+all = "error"

@@ -1,0 +1,43 @@
+{
+    // Run `make setup` first. A folder path works on macOS, Linux and Windows.
+    // If this workspace already has an interpreter selected, use
+    // Python: Select Interpreter once to select the project's .venv.
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+    "python.terminal.activateEnvironment": true,
+
+    // Let ty provide Python language services and type checking instead of Pylance.
+    "python.languageServer": "None",
+    "ty.disableLanguageServices": false,
+    "ty.diagnosticMode": "workspace",
+
+    // Use the tools installed by uv, with their rules from pyproject.toml.
+    // Each extension picks the first existing executable for the current OS.
+    "ruff.path": [
+        "${workspaceFolder}/.venv/bin/ruff",
+        "${workspaceFolder}/.venv/Scripts/ruff.exe"
+    ],
+    "ty.path": [
+        "${workspaceFolder}/.venv/bin/ty",
+        "${workspaceFolder}/.venv/Scripts/ty.exe"
+    ],
+    "ruff.enable": true,
+    "ruff.lint.enable": true,
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            // Optionally apply all safe Ruff fixes on save as well:
+            // "source.fixAll.ruff": "always",
+            // `always` also handles Auto Save; `explicit` limits this to manual saves.
+            "source.organizeImports.ruff": "always"
+        }
+    },
+
+    // Discover tests in the Testing panel using the selected .venv interpreter.
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.cwd": "${workspaceFolder}",
+    "python.testing.pytestArgs": ["tests"]
+    // Examples: ["tests/test_core.py"], ["tests", "-k", "test_name"],
+    // or ["tests", "-m", "not slow"]. pytest also reads pyproject.toml.
+}
