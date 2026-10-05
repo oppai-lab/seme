@@ -1,0 +1,66 @@
+# SEME template: `uvx copier copy <this repository> <destination>`.
+# Defaults for author_name / author_email can live in ~/.config/copier/settings.yml.
+
+_min_copier_version: "9.10"
+_subdirectory: template
+
+package_name:
+  type: str
+  help: Importable Python package name (for example my_project)
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}
+    must start with a lowercase letter and contain only lowercase letters, digits and underscores
+    {% endif %}
+
+project_type:
+  type: str
+  help: Project type
+  default: library
+  choices:
+    "library: distributable package, ships py.typed": library
+    "application: command-line tool with a console script": application
+    "internal: importable package with py.typed, not meant for PyPI": internal
+
+description:
+  type: str
+  help: Short project description
+  default: A Python project.
+  validator: "{% if '\n' in description %}must fit on one line{% endif %}"
+
+author_name:
+  type: str
+  help: Author name
+  validator: "{% if not author_name.strip() %}required{% endif %}"
+
+author_email:
+  type: str
+  help: Author email (leave blank to skip)
+  default: ""
+
+python_version:
+  type: str
+  help: Minimum Python version (also used for development)
+  default: "3.12"
+  validator: >-
+    {% if not (python_version | regex_search('^3[.][0-9]+$')) %}must look like 3.12{% endif %}
+
+license:
+  type: str
+  help: License
+  default: Apache-2.0
+  choices:
+    - Apache-2.0
+    - MIT
+    - proprietary
+
+copyright_holder:
+  type: str
+  help: Copyright holder
+  default: "{{ author_name }}"
+
+_message_after_copy: |
+  Created the {{ project_type }} project {{ package_name }}. Next:
+
+      cd {{ _copier_conf.dst_path }}
+      git init -b main
+      make setup

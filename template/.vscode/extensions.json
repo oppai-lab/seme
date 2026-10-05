@@ -1,0 +1,9 @@
+{
+    // VS Code offers to install these when opening the project.
+    "recommendations": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "charliermarsh.ruff",
+        "astral-sh.ty"
+    ]
+}

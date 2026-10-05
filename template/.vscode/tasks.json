@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    // Run from Terminal > Run Task. `process` preserves arguments with spaces.
+    // Explicit paths keep tasks in .venv even if another interpreter is selected.
+    "tasks": [
+        {
+            "label": "Python: run current file",
+            "type": "process",
+            "command": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+            },
+            "args": ["${file}"],
+            // For a fixed script: ["scripts/example.py", "--option", "value"].
+            // For a runnable package: ["-m", "your_package", "--option", "value"].
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "pytest: all tests",
+            "type": "process",
+            "command": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+            },
+            "args": ["-m", "pytest"],
+            // Single test: ["-m", "pytest", "tests/test_core.py::test_name"].
+            // Filter: ["-m", "pytest", "-k", "test_name", "-v"].
+            // Fast suite: ["-m", "pytest", "-m", "not slow"].
+            // Coverage: ["-m", "pytest", "--cov", "--cov-report=term-missing"].
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "pytest: current file",
+            "type": "process",
+            "command": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+            },
+            // Run this task with a test file open in the editor.
+            "args": ["-m", "pytest", "${file}", "-v"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "test",
+            "problemMatcher": []
+        }
+    ]
+}

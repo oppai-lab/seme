@@ -1,0 +1,32 @@
+# {{ package_name }}
+
+{{ description }}
+
+## Quick start
+
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and `make`.
+
+```bash
+make setup   # create .venv, install dependencies and Git hooks
+make check   # the full quality gate: lockfile, format, lint, types, tests with coverage
+make help    # every other command
+```
+{%- if project_type == "application" %}
+
+## Usage
+
+```bash
+uv run {{ package_name }} Python
+```
+{%- endif %}
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and tooling.
+
+## License
+
+{% if license == "proprietary" -%}
+Copyright {{ '%Y' | strftime }} {{ copyright_holder }}. All rights reserved.
+{%- else -%}
+Copyright {{ '%Y' | strftime }} {{ copyright_holder }}. Distributed under the
+[{{ license }}](LICENSE) license.
+{%- endif %}
