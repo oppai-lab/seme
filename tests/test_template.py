@@ -198,29 +198,58 @@ def test_generated_project_passes_its_own_quality_gate(
     template: Path, tmp_path: Path, project_type: str, python_version: str
 ) -> None:
     """Exactly what a user does after generating: git init, make setup, make check."""
-    project = generate(template, tmp_path, project_type=project_type, python_version=python_version)
+    project = generate(
+        template, tmp_path / "project", project_type=project_type, python_version=python_version
+    )
     run(["git", "init", "-q", "-b", "main"], cwd=project)
     run(["make", "setup"], cwd=project)
     run(["make", "check"], cwd=project)
 
-    hooks = project / ".git" / "hooks"
-    assert (hooks / "pre-commit").is_file()
-    assert (hooks / "pre-push").is_file()
+    # The hooks are checked by what they do, not by where they are stored: prek writes
+    # .git/hooks files or registers config-based hooks depending on the Git version.
     assert_commit_hook_fixes_and_then_accepts(project)
+    assert_push_hook_blocks_a_failing_gate(project, remote=tmp_path / "remote.git")
     if project_type == "application":
         assert run(["uv", "run", "my_project", "Python"], cwd=project) == "Hello, Python!\n"
 
 
+GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
+
+
 def assert_commit_hook_fixes_and_then_accepts(project: Path) -> None:
     """The pre-commit hook rejects a sloppy file, fixes it, and accepts the fixed version."""
-    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
     sloppy = project / "src" / "my_project" / "sloppy.py"
     sloppy.write_text("value = {'a':1}   \n\n\n")
-    run([*git, "add", "-A"], cwd=project)
+    run([*GIT, "add", "-A"], cwd=project)
 
     with pytest.raises(AssertionError, match="trailing-whitespace"):
-        run([*git, "commit", "-qm", "sloppy"], cwd=project)
+        run([*GIT, "commit", "-qm", "sloppy"], cwd=project)
     assert sloppy.read_text() == 'value = {"a": 1}\n'
 
-    run([*git, "add", "-A"], cwd=project)
-    run([*git, "commit", "-qm", "fixed"], cwd=project)
+    run([*GIT, "add", "-A"], cwd=project)
+    run([*GIT, "commit", "-qm", "fixed"], cwd=project)
+
+    run([*GIT, "rm", "-q", str(sloppy)], cwd=project)
+    run([*GIT, "commit", "-qm", "clean"], cwd=project)
+
+
+def assert_push_hook_blocks_a_failing_gate(project: Path, remote: Path) -> None:
+    """The pre-push hook runs make check: it refuses a push that fails it, then lets it through."""
+    run(["git", "init", "-q", "--bare", str(remote)], cwd=project)
+    run(["git", "remote", "add", "origin", str(remote)], cwd=project)
+
+    # Clean for the commit hook, but never imported by a test: the coverage gate fails.
+    uncovered = project / "src" / "my_project" / "uncovered.py"
+    uncovered.write_text('"""Not covered by any test."""\n\nANSWER = 42\n')
+    run([*GIT, "add", "-A"], cwd=project)
+    run([*GIT, "commit", "-qm", "uncovered"], cwd=project)
+
+    with pytest.raises(AssertionError, match="quality gate"):
+        run([*GIT, "push", "-q", "origin", "main"], cwd=project)
+    assert run(["git", "for-each-ref"], cwd=remote) == ""
+
+    run([*GIT, "rm", "-q", str(uncovered)], cwd=project)
+    run([*GIT, "commit", "-qm", "covered"], cwd=project)
+    run([*GIT, "push", "-q", "origin", "main"], cwd=project)
+    head = run(["git", "rev-parse", "HEAD"], cwd=project)
+    assert run(["git", "rev-parse", "main"], cwd=remote) == head
