@@ -26,6 +26,7 @@ Copier asks for:
 | Minimum Python version | `3.12` |
 | License: `Apache-2.0`, `MIT`, `proprietary` | `Apache-2.0` |
 | Copyright holder | the author name |
+| Dependabot for `uv.lock` (weekly upgrade PRs on GitHub) | no |
 
 | Type | What changes |
 | --- | --- |
@@ -61,7 +62,7 @@ uvx copier update
   strict mode with warnings as errors and a 100% branch-coverage gate.
 - `make check` as the single quality gate; **prek** (`prek.toml`, built-in hooks run in
   parallel) checks staged files on commit and runs the full gate on push. Every command runs `uv run --locked`, so `uv.lock` is never rewritten silently.
-- Dependabot for `uv.lock`, VS Code settings, direnv, EditorConfig.
+- VS Code settings, direnv, EditorConfig; optionally Dependabot for `uv.lock`.
 
 Its own `CONTRIBUTING.md` documents the workflow in detail.
 

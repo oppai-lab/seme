@@ -66,6 +66,11 @@ copyright_holder:
   help: Copyright holder
   default: "{{ author_name }}"
 
+dependabot:
+  type: bool
+  help: Add Dependabot, which opens a weekly pull request to upgrade uv.lock on GitHub
+  default: false
+
 _message_after_copy: |
   Created the {{ project_type }} project {{ package_name }}. Next:
 

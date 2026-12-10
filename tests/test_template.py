@@ -50,7 +50,7 @@ def template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return destination
 
 
-def generate(template: Path, destination: Path, **answers: str) -> Path:
+def generate(template: Path, destination: Path, **answers: str | bool) -> Path:
     """Render the template non-interactively; unspecified answers take their default."""
     data: dict[str, Any] = {"package_name": "my_project", "author_name": "Test Author"}
     data.update(answers)
@@ -146,6 +146,22 @@ def test_proprietary_has_no_license_and_blocks_publishing(template: Path, tmp_pa
     assert metadata["classifiers"] == ["Private :: Do Not Upload"]
     assert "license-files" not in metadata
     assert "All rights reserved." in (project / "README.md").read_text()
+
+
+def test_dependabot_is_opt_in(template: Path, tmp_path: Path) -> None:
+    project = generate(template, tmp_path / "default")
+
+    assert not (project / ".github").exists()
+    assert "Dependabot" not in (project / "CONTRIBUTING.md").read_text()
+    assert "Dependabot" not in (project / "pyproject.toml").read_text()
+
+
+def test_dependabot_bumps_the_lockfile_when_chosen(template: Path, tmp_path: Path) -> None:
+    project = generate(template, tmp_path, dependabot=True)
+
+    assert "package-ecosystem: uv" in (project / ".github" / "dependabot.yml").read_text()
+    assert "Dependabot" in (project / "CONTRIBUTING.md").read_text()
+    assert "Dependabot" in (project / "pyproject.toml").read_text()
 
 
 @pytest.mark.parametrize(

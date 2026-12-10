@@ -44,8 +44,10 @@ make audit            # report known vulnerabilities
 ```
 
 Dependency bounds are lower bounds only: `uv.lock` (committed) is what makes installs
-reproducible. On GitHub, Dependabot (`.github/dependabot.yml`) opens weekly upgrade PRs for
-`uv.lock`.
+reproducible.
+{%- if dependabot %} On GitHub, Dependabot (`.github/dependabot.yml`) opens weekly upgrade
+PRs for `uv.lock`.
+{%- endif %}
 
 ## Tooling
 
